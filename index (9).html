@@ -1,0 +1,152 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Scan Closing Mega Bazaar Kudus</title>
+<meta name="claude:search" content="Alat scan artikel untuk closing Mega Bazaar Kudus. Scan barang per koli untuk STO, lalu cek klop, minus, plus, dan plus minus terhadap stok, serta unduh hasilnya ke Excel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f5f2;--c:#fff;--t:#1d241f;--m:#667069;--l:#d9ddd6;--a:#1f6b45;--r:#b3261e;--y:#8a5a00;--b:#1d5fa8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141815;--c:#1d231f;--t:#e8ece8;--m:#9aa59d;--l:#333c35;--a:#5cc48f;--r:#ff8a80;--y:#e8b452;--b:#7db4f0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141815;--c:#1d231f;--t:#e8ece8;--m:#9aa59d;--l:#333c35;--a:#5cc48f;--r:#ff8a80;--y:#e8b452;--b:#7db4f0;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:12px}
+h1{font-size:18px}input,button,select{font:inherit;padding:9px 12px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
+button{cursor:pointer}.p{background:var(--a);color:var(--bg);border-color:var(--a)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.g{flex:1;min-width:160px}#sc{font-size:20px;border:2px solid var(--a)}#msg{padding:10px;border-radius:8px;background:var(--c);border:1px solid var(--l)}
+.w{overflow-x:auto;background:var(--c);border-radius:8px}table{border-collapse:collapse;width:100%}td,th{padding:7px;border-bottom:1px solid var(--l);text-align:left}
+.n{text-align:right}.Minus{color:var(--r)}.Plus{color:var(--b)}.Plusm{color:var(--y)}.Klop{color:var(--a)}small{color:var(--m)}
+:root{--bg:#eef1ee;--a:#17533a;--l:#d5ddd7;--tape:#e8a020}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121714;--a:#6fd0a0;--l:#2f3a33}}
+:root[data-theme=dark]{--bg:#121714;--a:#6fd0a0;--l:#2f3a33}
+body{font:15px/1.45 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;padding:16px}
+h1{font:700 28px/1.1 'Barlow Condensed',Barlow,sans-serif;margin:4px 0 12px;padding-bottom:10px;border-bottom:5px solid var(--tape)}
+h2{font:700 20px 'Barlow Condensed',Barlow,sans-serif;margin:22px 0 8px}
+input,button,select{border-radius:6px;min-height:42px;box-sizing:border-box;max-width:100%}button{font-weight:600}button:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.row{margin:12px 0}.row:has(>#t1){gap:0;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--l);margin:16px 0}
+.row:has(>#t1) button{flex:1;white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--m)}
+.row:has(>#t1) button.p{color:var(--a);border-bottom-color:var(--a)}
+#s1>.row:first-child{background:var(--c);border:2px dashed var(--tape);border-radius:6px;padding:10px 14px}
+#kn{font:700 24px 'Barlow Condensed',Barlow,sans-serif;margin-right:8px}
+#sc{min-height:56px}#msg{padding:12px 14px;border-left:5px solid currentColor;font-weight:600;margin-bottom:12px}
+#sum{gap:8px}#sum>*{background:var(--c);border:1px solid var(--l);border-radius:6px;padding:8px 12px}
+.w{border:1px solid var(--l)}th{font-weight:600;font-size:13px;color:var(--m);background:color-mix(in srgb,var(--a) 8%,var(--c));white-space:nowrap}
+td,th{padding:10px 12px;vertical-align:top}tr:last-child td{border-bottom:0}tbody tr:hover td{background:color-mix(in srgb,var(--a) 5%,transparent)}
+td button{min-height:34px;padding:4px 10px}
+.st{display:inline-block;border-radius:10px;padding:5px 12px}td.Klop .st{background:#d3f0dd;color:#10522f}td.Minus .st{background:#fbdad6;color:#8c1d16}td.Plus .st{background:#d8e8fb;color:#14497f}td.Plusm .st{background:#fdecc0;color:#6b4500}td.Allocated .st{background:#e9ddf7;color:#4c2a85}
+td.Klop,td.Minus,td.Plus,td.Plusm,td.Allocated{font-weight:600}td .Plusm{display:inline-block;background:#fdecc0;color:#6b4500;border-radius:8px;padding:4px 8px;margin-top:4px}
+#sum button{cursor:pointer}#sum button[aria-pressed=true]{border:2px solid currentColor;box-shadow:0 0 0 2px currentColor inset}
+main{max-width:1080px;padding:0 16px 32px}
+h1{background:#14452f;color:#fff;border-radius:0 0 14px 14px;border-bottom:5px solid var(--tape);padding:18px 20px 14px;margin:0 0 12px;font-size:30px}
+h1::after{content:"Scan koli · STO · Rekap selisih";display:block;font:400 14px Barlow,sans-serif;opacity:.8;margin-top:4px}
+#on{display:inline-block;background:var(--c);border:1px solid var(--l);border-radius:99px;padding:4px 12px}
+.row:has(>#on),.row:has(>#upb){margin:8px 0}
+.row:has(>#t1){position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:4px;gap:4px}
+.row:has(>#t1) button{border:0;border-radius:9px}.row:has(>#t1) button.p{background:var(--a);color:var(--bg)}
+section{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:6px 16px 16px;box-shadow:0 1px 3px #0001}
+input,select,button{border-radius:9px}button.p{box-shadow:0 1px 2px #0003}#sc{background:var(--bg)}
+.w{border-radius:10px}#msg{border-radius:10px;background:var(--bg)}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#sum>*{text-align:left;border-radius:10px;border-left:5px solid currentColor}
+button[data-h]{background:transparent}
+@media(max-width:600px){main{padding:0 8px 24px}section{padding:4px 8px 10px}td,th{padding:8px 6px;font-size:13px}.row:has(>#t1) button{padding:8px 6px;font-size:13px}}
+@media(max-width:600px){
+input,select,button{font-size:16px;min-height:46px}#sc,#find,#cari{width:100%;flex-basis:100%}
+.row:has(>#t1) button{font-size:13px;white-space:normal;line-height:1.2}h1{font-size:22px;padding:14px}
+#sum{grid-template-columns:1fr 1fr}
+#kt tr:first-child,#ct tr:first-child,#lt tr:first-child{display:none}
+#kt tr,#ct tr,#lt tr{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--l);padding:8px 4px}
+#kt td,#ct td,#lt td{border:0;padding:4px 8px;text-align:left}
+#kt td:first-child,#ct td:first-child{flex-basis:100%;font-weight:600}
+#kt td::before,#ct td::before,#lt td::before{display:block;font-size:11px;font-weight:400;color:var(--m)}
+#kt td:nth-child(2)::before{content:"Available"}#kt td:nth-child(3)::before{content:"Bin asal"}#kt td:nth-child(4)::before{content:"Qty scan"}#ct td:nth-child(2)::before{content:"Stok"}#ct td:nth-child(3)::before{content:"Scan"}#ct td:nth-child(4)::before{content:"Selisih"}#lt td:nth-child(1)::before{content:"Koli"}#lt td:nth-child(2)::before{content:"No. STO"}#lt td:nth-child(3)::before{content:"Pcs"}
+#lt td:last-child{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}#kt td button,#lt td button{min-height:44px;min-width:56px}
+}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap"></head><body><main>
+<h1>Closing Mega Bazaar Kudus (9033)</h1>
+<div class="row"><button class="p" id="upb">⬆ Upload stok terbaru</button><input type="file" id="up" accept=".xlsx,.xls,.csv" hidden><small id="info">Belum ada stok. Upload tarikan stok dulu.</small></div>
+<div class="row"><small id="on">Belum tersambung online</small></div>
+<div class="row"><button id="t1">Scan koli</button><button id="t2">Cek stok</button><button id="t3">Daftar koli</button><button id="t4">Rekap selisih</button></div>
+<section id="s1"><div class="row"><b id="kn"></b><input id="sto" class="g" placeholder="No. STO (boleh diisi nanti)"></div>
+<div class="row"><input id="sc" class="g" placeholder="Scan SKU di sini lalu Enter" autocomplete="off"><input id="q" type="number" value="1" min="1" style="width:70px" aria-label="Qty per scan"></div>
+<div id="msg" role="status">Siap scan.</div><div id="link"></div><div class="w"><table id="kt"></table></div>
+<div class="row"><button class="p" id="close">Tutup koli &amp; mulai koli baru</button></div></section>
+<section id="s2" hidden><div class="row" id="sum"></div><div class="row"><select id="f"><option value="">Semua</option><option>Klop</option><option>Minus</option><option>Plus</option><option>Plus Minus</option><option>Allocated</option></select><input id="find" class="g" placeholder="Cari nama / SKU"><button id="xa" class="p">Unduh Excel rekap</button></div><div class="w"><table id="ct"></table></div></section>
+<section id="s4" hidden><div class="row"><button class="p" id="xs">Unduh Excel selisih</button></div><div id="rk"></div></section>
+<section id="s3" hidden><div class="row"><input id="cari" class="g" placeholder="Scan / ketik SKU atau nama untuk mencari di koli" autocomplete="off"></div><div class="w"><table id="ht"></table></div><br><div class="w"><table id="lt"></table></div><div class="row"><button id="xk" class="p">Unduh semua STO (1 file per koli)</button><button id="bk">Unduh backup</button><button id="rst">Hapus semua scan</button></div></section>
+</main><script>
+const RAW=[],M={};const W='WA-FL-01-00',P='SA-TR-01-00',BINS={};RAW.forEach(r=>M[r[0]]={n:r[1],g:r[2],s:r[3],b:BINS[r[0]],v:undefined});
+const avail=s=>M[s].v??M[s].s,al=s=>M[s].al??Math.max(0,M[s].s-avail(s)),tag=s=>al(s)>0?' <b class="Plusm">⚠ ALLOCATED '+al(s)+'</b>':'',binTxt=s=>M[s].b?M[s].b.map(([bin,q])=>bin+' ('+q+')').join(', '):M[s].s?P:'-';
+function stoRows(i){const out=[];for(const s in S.k[i].i){const q=S.k[i].i[s],prev=S.k.slice(0,i).reduce((a,k)=>a+(k.i[s]||0),0),b=M[s].b||[[P,0]],t={};let pos=0,left=q;for(const[bin,cap]of b){const end=pos+Math.max(cap,0),n=Math.max(0,Math.min(end,prev+q)-Math.max(pos,prev));if(n){t[bin]=(t[bin]||0)+n;left-=n}pos=end}if(left)t[b[0][0]]=(t[b[0][0]]||0)+left;for(const bin in t)out.push({skucode:s,tf_qty:t[bin],bin_code:bin})}return out}
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='rt9033b';
+let S={k:[{sto:'',i:{}}],c:0,a:{}},dl=null;
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+window.claude?.use('downloads').then(d=>dl=d);
+const K=()=>S.k[S.c],tot=k=>Object.values(k.i).reduce((a,b)=>a+b,0);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Gagal menyimpan di browser. Unduh backup sekarang!',1)}}
+function say(t,bad){const m=$('msg');m.textContent=t;m.className=bad?'Minus':'Klop';if(bad)try{const a=new AudioContext,o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function scanned(){const t={};S.k.forEach(k=>{for(const s in k.i)t[s]=(t[s]||0)+k.i[s]});return t}
+const part=(s,prev,q)=>Math.max(0,Math.min(M[s].s,prev+q)-Math.max(M[s].s-al(s),prev));
+function rows(){const t=scanned(),r=Object.keys(M).flatMap(s=>{const q=t[s]||0,A=Math.max(0,al(s)),aq=A?part(s,0,q):0,o=[{...M[s],s,stk:M[s].s-A,q:q-aq}];if(A)o.push({...M[s],s,stk:A,q:aq,a:1});return o}).filter(x=>x.q||x.stk!==0);
+r.forEach(x=>x.d=x.q-x.stk);
+const p={},m={};r.forEach(x=>{if(!x.a&&x.g!='-'){if(x.d>0)p[x.g]=1;if(x.d<0)m[x.g]=1}});
+r.forEach(x=>x.st=x.a?'Allocated':!x.d?'Klop':p[x.g]&&m[x.g]?'Plus Minus':x.d<0?'Minus':'Plus');
+const G={};r.forEach(x=>{if(x.st=='Plus Minus')(G[x.g]||=[]).push(x)});Object.values(G).forEach(list=>list.forEach(x=>{const [size,color]=x.n.split(', ').reverse(),kinds=new Set,pairs=[];list.forEach(y=>{if(y.d*x.d>=0)return;const [s2,c2]=y.n.split(', ').reverse();if(c2!=color)kinds.add('warna');if(s2!=size)kinds.add('ukuran');pairs.push(c2+' '+s2+(y.d<0?' kurang ':' lebih ')+Math.abs(y.d))});x.note='Plus Minus '+[...kinds].join(' & ')+': '+pairs.slice(0,3).join(', ')+(pairs.length>3?', dll.':'')}));return r}
+const cls=s=>s=='Plus Minus'?'Plusm':s;
+function draw(){S.k.forEach(k=>Object.keys(k.i).forEach(s=>M[s]||={n:s,g:'-',s:0}));if(!$('s4').hidden)rekap();const k=K();$('kn').textContent='Koli '+(S.c+1)+' · '+tot(k)+' pcs';if(document.activeElement!==$('sto'))$('sto').value=k.sto;
+const D={};rows().forEach(x=>D[x.s+(x.a?1:0)]=x);const stat=x=>{const d=x?.d||0,n=x?.note?'<br><small class="Plusm">'+E(x.note)+'</small>':'';return '<td class="'+(d<0?'Minus':d>0?'Plus':'Klop')+'"><span class="st">'+(d<0?'Kurang '+-d:d>0?'Lebih '+d:'Klop')+'</span>'+n+'</td>'};
+$('kt').innerHTML='<tr><th>Artikel</th><th class=n>Available</th><th>Bin asal</th><th class=n>Qty scan</th><th>Status</th><th></th></tr>'+Object.keys(k.i).reverse().flatMap(s=>{const q=k.i[s],prev=S.k.slice(0,S.c).reduce((n,x)=>n+(x.i[s]||0),0),aq=al(s)>0?part(s,prev,q):0;return[[s,q-aq,0],[s,aq,1]].filter(x=>x[1])}).map(([s,q,a])=>`<tr><td>${E(M[s].n)}${a?' <b class="Plusm">⚠ ALLOCATED</b>':''}<br><small>${E(s)}</small></td><td class=n>${a?0:avail(s)}</td><td><small>${E(binTxt(s))}</small></td><td class=n>${q}</td>${stat(D[s+a])}<td><button data-m="${E(s)}">−1</button></td></tr>`).join('');
+const r=rows(),t=scanned();
+$('sum').innerHTML=`<b>Stok ${r.reduce((a,x)=>a+x.stk,0)} · Scan ${Object.values(t).reduce((a,b)=>a+b,0)}</b>`+['Klop','Minus','Plus','Plus Minus','Allocated'].map(n=>{const y=r.filter(x=>x.st==n);return `<button class="${cls(n)}" data-f="${n}" aria-pressed="${$('f').value==n}">${n}: ${y.length} SKU (${y.reduce((a,x)=>a+(n=='Klop'||n=='Allocated'?x.q:x.d),0)} pcs)</button>`}).join('');
+const f=$('f').value,w=$('find').value.toLowerCase(),v=r.filter(x=>(!f||x.st==f)&&(x.n+x.s).toLowerCase().includes(w));
+$('ct').innerHTML='<tr><th>Artikel</th><th class=n>Stok</th><th class=n>Scan</th><th class=n>Selisih</th><th>Status</th></tr>'+v.slice(0,200).map(x=>`<tr><td>${E(x.n)}<br><small>${E(x.s)}</small></td><td class=n>${x.stk}</td><td class=n>${x.q}</td><td class=n>${x.d}</td><td class="${cls(x.st)}"><span class="st">${x.note?E(x.note):x.st}</span></td></tr>`).join('')+(v.length>200?`<tr><td colspan=5><small>Tampil 200 dari ${v.length}. Unduh Excel untuk semua.</small></td></tr>`:'');
+const cq=$('cari').value.trim().toLowerCase(),hit=cq?S.k.flatMap((k,i)=>Object.keys(k.i).filter(s=>(s+' '+(M[s]?.n||'')).toLowerCase().includes(S.a[cq]?S.a[cq].toLowerCase():cq)).map(s=>[i,k,s])):[];
+$('ht').innerHTML=cq?'<tr><th>Koli</th><th>No. STO</th><th>Artikel</th><th class=n>Qty</th><th></th></tr>'+(hit.slice(0,100).map(([i,k,s])=>`<tr><td>${i+1}</td><td>${E(k.sto||'-')}</td><td>${E(M[s]?.n||s)}<br><small>${E(s)}</small></td><td class=n>${k.i[s]}</td><td><button data-o="${i}">Buka</button></td></tr>`).join('')||'<tr><td colspan=5>Belum ada di koli mana pun.</td></tr>'):'';
+$('lt').innerHTML='<tr><th>Koli</th><th>No. STO</th><th class=n>Pcs</th><th></th></tr>'+S.k.map((k,i)=>`<tr><td>${i+1}</td><td>${E(k.sto||'-')}</td><td class=n>${tot(k)}</td><td><button data-o="${i}">Buka</button> <button data-x="${i}">Excel STO</button> <button class="Minus" data-h="${i}">Hapus STO</button></td></tr>`).join('')}
+function add(s){const n=Math.max(1,parseInt($('q').value)||1),x=0;$('q').value=1;$('link').innerHTML='';ev({t:'q',k:S.c+1,s,n});
+const t=scanned()[s];say(M[s].n+' +'+n+' (total scan '+t+' / stok '+M[s].s+', available '+avail(s)+') · Bin: '+binTxt(s)+(al(s)>0?' · STATUS ALLOCATED ('+al(s)+' pcs)':'')+(t>M[s].s?' — PLUS!':''),t>M[s].s)}
+$('sc').onkeydown=e=>{if(e.key!='Enter')return;const c=e.target.value.trim();e.target.value='';if(!c)return;const s=M[c]?c:S.a[c];if(s&&M[s])return add(s);
+say('Kode '+c+' tidak ada di data stok. Sisihkan barang, atau hubungkan ke SKU di bawah.',1);
+$('link').innerHTML='<div class=row><input id=ls class=g placeholder="Ketik nama / SKU yang benar"></div><div id=lr></div>';
+$('ls').oninput=ev=>{const w=ev.target.value.toLowerCase();$('lr').innerHTML=w.length<3?'':Object.keys(M).filter(s=>(M[s].n+s).toLowerCase().includes(w)).slice(0,8).map(s=>`<div class=row><button data-l="${E(s)}" data-c="${E(c)}">${E(M[s].n)} · ${E(s)}</button></div>`).join('')}};
+async function out(name,blob){try{if(dl)await dl.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}}catch(e){alertMsg('Unduhan batal atau gagal.')}}
+function alertMsg(t){say(t,1)}
+function book(name,sheets){const b=XLSX.utils.book_new();for(const n in sheets)XLSX.utils.book_append_sheet(b,XLSX.utils.json_to_sheet(sheets[n]),n);out(name,new Blob([XLSX.write(b,{type:'array',bookType:'xlsx'})]))}
+const lines=(k,i)=>Object.keys(k.i).map(s=>({Koli:i+1,STO:k.sto,'SKU Code':s,'SKU Name':M[s].n,Qty:k.i[s]}));
+document.onclick=e=>{const d=e.target.dataset;
+if(d.f){$('f').value=$('f').value==d.f?'':d.f;draw()}
+if(d.m){ev({t:'q',k:S.c+1,s:d.m,n:-1})}
+if(d.l){ev({t:'al',c:d.c,s:d.l});add(d.l)}
+if(d.o){S.c=+d.o;save();draw();tab(1)}
+if(d.h){const n=+d.h,k=S.k[n];if((tot(k)||k.sto)&&confirm('Hapus STO koli '+(n+1)+(k.sto?' ('+k.sto+')':'')+', '+tot(k)+' pcs? Hasil scan koli ini akan dihapus di semua perangkat.'))ev({t:'del',k:n+1})}
+if(d.x)book('STO_koli_'+(+d.x+1)+(S.k[d.x].sto?'_'+S.k[d.x].sto.replace(/[^\w-]+/g,'-'):'')+'.xlsx',{'STO Enquiry':stoRows(+d.x)})};
+$('close').onclick=async()=>{if(!tot(K()))return say('Koli ini masih kosong.',1);const id=ev({t:'new'});say('Membuat koli baru\u2026');await sync();const n=DB.log.find(e=>e.id===id);if(!n)return say('Butuh internet untuk membuat koli baru.',1);S.c=n.k-1;save();draw();say('Sekarang koli '+n.k+'.');$('sc').focus()};
+$('sto').onchange=e=>ev({t:'sto',k:S.c+1,v:e.target.value});$('cari').oninput=draw;$('cari').onkeydown=e=>{if(e.key=='Enter')e.target.select()};
+$('xk').onclick=async()=>{const isi=S.k.map((k,i)=>[k,i]).filter(([k])=>tot(k));if(!isi.length)return alert('Belum ada data koli.');
+for(const[k,i]of isi){book('STO_koli_'+(i+1)+(k.sto?'_'+k.sto.replace(/[^\w-]+/g,'-'):'')+'.xlsx',{'STO Enquiry':stoRows(i)});await new Promise(r=>setTimeout(r,800))}};
+$('f').onchange=$('find').oninput=draw;
+$('xa').onclick=()=>book('Rekap_closing_Kudus.xlsx',{Rekap:rows().map(x=>({'SKU Code':x.s,'SKU Name':x.n,'Generic Code':x.g,Stok:x.stk,Scan:x.q,Selisih:x.d,Status:x.st,Keterangan:x.note||''})),'Per Koli':S.k.flatMap(lines)});
+$('bk').onclick=()=>out('backup_scan_kudus.json',new Blob([JSON.stringify(S)]));
+let armed=0;$('rst').onclick=e=>{if(!armed){armed=1;e.target.textContent='Klik lagi untuk yakin';setTimeout(()=>{armed=0;e.target.textContent='Hapus semua scan'},3000);return}fetch(URL_,{method:'POST',body:JSON.stringify({reset:1})}).then(()=>sync()).catch(()=>say('Gagal menghapus, cek internet.',1))};
+function tab(n){[1,2,3,4].forEach(i=>{$('s'+i).hidden=i!=n;$('t'+i).className=i==n?'p':''});draw();if(n==1)$('sc').focus()}
+function useStock(d){const old={...M};for(const s in M)delete M[s];d.rows.forEach(r=>M[r[0]]={n:r[1],g:r[2],s:r[3],b:r[4],v:r[5],al:r[6]});S.k.forEach(k=>Object.keys(k.i).forEach(s=>M[s]||={n:old[s]?.n||s,g:old[s]?.g||'-',s:0}));$('info').textContent='Stok dipakai: '+d.info}
+$('upb').onclick=()=>$('up').click();
+$('up').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';try{const txt=/\.csv$/i.test(file.name),wb=XLSX.read(txt?await file.text():await file.arrayBuffer(),{type:txt?'string':'array',raw:true}),j=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});if(!j.length||!['SKU Code','SKU Name','Total Qty'].every(c=>c in j[0]))throw Error('kolom SKU Code, SKU Name, dan Total Qty harus ada');const t={};let pcs=0;j.forEach((r,n)=>{const s=String(r['SKU Code']).trim();if(!s)return;const q=Number(r['Total Qty']);if(!Number.isFinite(q))throw Error('Total Qty tidak valid di baris '+(n+2));t[s]||=[s,String(r['SKU Name']),String(r['Generic Code']||'-'),0];t[s][3]+=q;pcs+=q;const bin=String(r['Bin Code']||P).trim();t[s][5]=(t[s][5]||0)+Number(r['Available Qty']??q);t[s][6]='Allocated Qty'in r?(t[s][6]||0)+Number(r['Allocated Qty']||0):null;(t[s][4]||=[]).push([bin,q]);t[s][4].sort((x,y)=>y[1]-x[1])});const rows=Object.values(t),d={rows,info:file.name+' · '+rows.length+' SKU · '+pcs+' pcs · '+(j[0].Location||'')};useStock(d);draw();stok=d;sync();alert_('Mengirim stok ke semua perangkat.')}catch(x){alert_('Upload gagal: '+x.message)}};
+function alert_(t){$('info').textContent=t+' — '+$('info').textContent}
+const KINDS=['Minus','Plus','Plus Minus'];
+function compare(){const G={};pick('Plus Minus').forEach(x=>(G[x.g]||=[]).push(x));return Object.entries(G).map(([g,v])=>{const lab=x=>x.s+' · '+x.n.split(', ').slice(-2).join(' ')+' ('+(x.d>0?'+':'')+x.d+')',plus=v.filter(x=>x.d>0),min=v.filter(x=>x.d<0),P=plus.reduce((a,x)=>a+x.d,0),N=min.reduce((a,x)=>a-x.d,0);return{g,name:v[0].n.split(', ').slice(0,-2).join(', ')||v[0].n,plus:plus.map(lab),min:min.map(lab),P,N,hasil:P==N?'Saling menutup':P>N?'Sisa lebih '+(P-N):'Sisa kurang '+(N-P)}})}
+function pick(n){return rows().filter(x=>x.st==n).sort((a,b)=>a.g.localeCompare(b.g)||a.n.localeCompare(b.n))}
+function rekap(){const data=KINDS.map(n=>[n,pick(n)]),sum=(v,f)=>v.reduce((a,x)=>a+f(x),0);
+$('rk').innerHTML='<div class=w><table><tr><th>Status</th><th class=n>SKU</th><th class=n>Pcs kurang</th><th class=n>Pcs lebih</th></tr>'+data.map(([n,v])=>`<tr><td class="${cls(n)}"><span class="st">${n}</span></td><td class=n>${v.length}</td><td class=n>${sum(v,x=>Math.max(0,-x.d))}</td><td class=n>${sum(v,x=>Math.max(0,x.d))}</td></tr>`).join('')+'</table></div><h2>Compare artikel plus minus</h2><div class=w><table><tr><th>Artikel</th><th>SKU plus</th><th>SKU minus</th><th>Hasil</th></tr>'+(compare().map(c=>`<tr><td>${E(c.name)}</td><td class="Plus"><span class="st">${c.plus.map(E).join('<br>')}</span></td><td class="Minus"><span class="st">${c.min.map(E).join('<br>')}</span></td><td>${c.hasil}</td></tr>`).join('')||'<tr><td colspan=4>Belum ada plus minus.</td></tr>')+'</table></div>'+data.map(([n,v])=>`<h2 class="${cls(n)}">${n}</h2><div class=w><table><tr><th>Artikel</th><th class=n>Stok</th><th class=n>Scan</th><th class=n>Selisih</th></tr>${v.slice(0,200).map(x=>`<tr><td>${E(x.n)}<br><small>${E(x.s)}${x.note?' · '+E(x.note):''}</small></td><td class=n>${x.stk}</td><td class=n>${x.q}</td><td class=n>${x.d}</td></tr>`).join('')||'<tr><td colspan=4>Tidak ada.</td></tr>'}${v.length>200?`<tr><td colspan=4><small>Tampil 200 dari ${v.length}. Unduh Excel untuk semua.</small></td></tr>`:''}</table></div>`).join('')}
+$('xs').onclick=()=>book('Rekap_selisih_Kudus.xlsx',Object.fromEntries([['Compare PM',compare().map(c=>({Artikel:c.name,'SKU Plus':c.plus.join('; '),'Pcs Plus':c.P,'SKU Minus':c.min.join('; '),'Pcs Minus':c.N,Hasil:c.hasil}))],...KINDS.map(n=>[n,pick(n).map(x=>({'SKU Code':x.s,'SKU Name':x.n,Stok:x.stk,Scan:x.q,Selisih:x.d,Keterangan:x.note||''}))])]));
+[1,2,3,4].forEach(i=>$('t'+i).onclick=()=>tab(i));tab(1);
+
+const URL_='https://script.google.com/macros/s/AKfycbxGqQ3XfQ_B8SGA_QGIMUy0s-iU8nj08d3oXvYXFriDI3RuI2_jCCDV_F6pI-ZaHBcb/exec';
+let DB={e:null,v:0,log:[],p:[],stock:null},stok=null,chain=Promise.resolve();
+try{DB=JSON.parse(localStorage.getItem(KEY+'d'))||DB}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY+'d',JSON.stringify(DB))}catch(e){say('Memori browser penuh.',1)}};
+function rebuild(){const k=[{sto:'',i:{}}],a={};[...DB.log,...DB.p].forEach(e=>{if(e.k)while(k.length<e.k)k.push({sto:'',i:{}});if(e.t=='q')k[e.k-1].i[e.s]=(k[e.k-1].i[e.s]||0)+e.n;if(e.t=='sto')k[e.k-1].sto=e.v;if(e.t=='del')k[e.k-1]={sto:'',i:{}};if(e.t=='al')a[e.c]=e.s});k.forEach(x=>{for(const s in x.i)if(x.i[s]<=0)delete x.i[s]});S={k,a,c:Math.min(S.c,k.length-1)};save()}
+function ev(e){e.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);DB.p.push(e);keep();rebuild();draw();sync();return e.id}
+async function run(){const sent=DB.p.slice(),st=stok;try{const j=await(await fetch(URL_,{method:'POST',body:JSON.stringify({e:DB.e,from:DB.log.length,v:DB.v,ev:sent,stock:st})})).json();if(j.error)throw Error(j.error);let ubah=sent.length>0||j.log.length>0;
+if(j.e!==DB.e){if(DB.e!==null)DB.p=[];DB.e=j.e;DB.log=[];ubah=true}else DB.p=DB.p.filter(x=>!sent.some(y=>y.id===x.id));
+DB.log=DB.log.concat(j.log);if(stok===st)stok=null;if(j.v!==DB.v){DB.v=j.v;if(j.stock){DB.stock=j.stock;useStock(j.stock);ubah=true}}
+keep();if(ubah){rebuild();draw()}$('on').textContent=(DB.p.length?'Mengirim '+DB.p.length+' data\u2026':'\u25cf Tersinkron '+new Date().toLocaleTimeString('id-ID'))}catch(x){$('on').textContent='\u26a0 Offline, '+DB.p.length+' data belum terkirim ('+x.message+')'}}
+function sync(){return chain=chain.then(run)}
+if(DB.stock)useStock(DB.stock);rebuild();draw();sync();setInterval(()=>{if(!document.hidden)sync()},5000);
+</script></body></html>
