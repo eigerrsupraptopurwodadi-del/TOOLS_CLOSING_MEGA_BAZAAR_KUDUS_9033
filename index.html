@@ -69,7 +69,7 @@ input,select,button{font-size:16px;min-height:46px}#sc,#find,#cari{width:100%;fl
 <div class="row"><button class="p" id="close">Tutup koli &amp; mulai koli baru</button></div></section>
 <section id="s2" hidden><div class="row" id="sum"></div><div class="row"><select id="f"><option value="">Semua</option><option>Klop</option><option>Minus</option><option>Plus</option><option>Plus Minus</option><option>Allocated</option></select><input id="find" class="g" placeholder="Cari nama / SKU"><button id="xa" class="p">Unduh Excel rekap</button></div><div class="w"><table id="ct"></table></div></section>
 <section id="s4" hidden><div class="row"><button class="p" id="xs">Unduh Excel selisih</button></div><div id="rk"></div></section>
-<section id="s3" hidden><div class="row"><input id="cari" class="g" placeholder="Scan / ketik SKU atau nama untuk mencari di koli" autocomplete="off"></div><div class="w"><table id="ht"></table></div><br><div class="w"><table id="lt"></table></div><div class="row"><button id="xk" class="p">Unduh semua STO (1 file per koli)</button><button id="bk">Unduh backup</button><button id="rst">Hapus semua scan</button></div></section>
+<section id="s3" hidden><div class="row"><button id="ib" class="p">⬆ Upload rekap alat lain</button></div><div class="row"><input id="cari" class="g" placeholder="Scan / ketik SKU atau nama untuk mencari di koli" autocomplete="off"></div><div class="w"><table id="ht"></table></div><br><div class="w"><table id="lt"></table></div><div class="row"><button id="xk" class="p">Unduh semua STO (1 file per koli)</button><input type="file" id="im" accept=".xlsx,.csv,.json" hidden><button id="bk">Unduh backup</button><button id="rst">Hapus semua scan</button></div></section>
 </main><script>
 const RAW=[],M={};const W='WA-FL-01-00',P='SA-TR-01-00',BINS={};RAW.forEach(r=>M[r[0]]={n:r[1],g:r[2],s:r[3],b:BINS[r[0]],v:undefined});
 const avail=s=>M[s].v??M[s].s,al=s=>M[s].al??Math.max(0,M[s].s-avail(s)),tag=s=>al(s)>0?' <b class="Plusm">⚠ ALLOCATED '+al(s)+'</b>':'',binTxt=s=>M[s].b?M[s].b.map(([bin,q])=>bin+' ('+q+')').join(', '):M[s].s?P:'-';
@@ -120,6 +120,18 @@ $('close').onclick=async()=>{if(!tot(K()))return say('Koli ini masih kosong.',1)
 $('sto').onchange=e=>ev({t:'sto',k:S.c+1,v:e.target.value});$('cari').oninput=draw;$('cari').onkeydown=e=>{if(e.key=='Enter')e.target.select()};
 $('xk').onclick=async()=>{const isi=S.k.map((k,i)=>[k,i]).filter(([k])=>tot(k));if(!isi.length)return alert('Belum ada data koli.');
 for(const[k,i]of isi){book('STO_koli_'+(i+1)+(k.sto?'_'+k.sto.replace(/[^\w-]+/g,'-'):'')+'.xlsx',{'STO Enquiry':stoRows(i)});await new Promise(r=>setTimeout(r,800))}};
+$('ib').onclick=()=>$('im').click();
+$('im').onchange=async e=>{const file=e.target.files[0];if(!file)return;e.target.value='';try{
+if(!Object.keys(M).length)throw Error('upload stok dulu');const tag=file.name+'|'+file.size;
+let rows=[];if(/\.json$/i.test(file.name)){JSON.parse(await file.text()).k.forEach((k,i)=>Object.entries(k.i).forEach(([s,q])=>rows.push({Koli:i+1,STO:k.sto,'SKU Code':s,Qty:q})))}else{const txt=/\.csv$/i.test(file.name),wb=XLSX.read(txt?await file.text():await file.arrayBuffer(),{type:txt?'string':'array',raw:true}),n=['Per Koli','Semua Koli'].find(x=>wb.SheetNames.includes(x))||wb.SheetNames[0];rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})}
+const data=rows.map(r=>({s:String(r['SKU Code']??r.skucode??'').trim(),n:Number(r.Qty??r.tf_qty),k:String(r.Koli??1),sto:String(r.STO??'')})).filter(r=>r.s);
+if(!data.length||data.some(r=>!Number.isFinite(r.n)||r.n<=0))throw Error('perlu kolom SKU Code dan Qty yang valid');
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),clr={id:id(),t:'clr'};DB.p.push(clr);rebuild();
+const map={},isi=new Set(S.k.map((k,i)=>tot(k)||k.sto?i+1:0));let next=Math.max(S.k.length,...data.map(r=>Number(r.k)||0));data.forEach(r=>{if(!map[r.k]){const o=Number(r.k);map[r.k]={k:Number.isInteger(o)&&o>0&&!isi.has(o)?o:++next,sto:r.sto}}});
+const pcs=data.reduce((a,r)=>a+r.n,0),asing=data.filter(r=>!M[r.s]).length;
+if(!confirm('Import '+Object.keys(map).length+' koli, '+pcs+' pcs sebagai koli baru? SKU tidak ada di stok: '+asing+' baris. Data import sebelumnya akan diganti.')){DB.p=DB.p.filter(x=>x!==clr);rebuild();draw();return}
+Object.values(map).forEach(m=>DB.p.push({id:id(),t:'sto',k:m.k,v:m.sto,f:tag}));data.forEach(r=>DB.p.push({id:id(),t:'q',k:map[r.k].k,s:r.s,n:r.n,f:tag}));
+keep();rebuild();draw();sync();alert('Import selesai.')}catch(x){alert('Import gagal: '+x.message)}};
 $('f').onchange=$('find').oninput=draw;
 $('xa').onclick=()=>book('Rekap_closing_Kudus.xlsx',{Rekap:rows().map(x=>({'SKU Code':x.s,'SKU Name':x.n,'Generic Code':x.g,Stok:x.stk,Scan:x.q,Selisih:x.d,Status:x.st,Keterangan:x.note||''})),'Per Koli':S.k.flatMap(lines)});
 $('bk').onclick=()=>out('backup_scan_kudus.json',new Blob([JSON.stringify(S)]));
@@ -141,7 +153,7 @@ const URL_='https://script.google.com/macros/s/AKfycbxGqQ3XfQ_B8SGA_QGIMUy0s-iU8
 let DB={e:null,v:0,log:[],p:[],stock:null},stok=null,chain=Promise.resolve();
 try{DB=JSON.parse(localStorage.getItem(KEY+'d'))||DB}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY+'d',JSON.stringify(DB))}catch(e){say('Memori browser penuh.',1)}};
-function rebuild(){const k=[{sto:'',i:{}}],a={};[...DB.log,...DB.p].forEach(e=>{if(e.k)while(k.length<e.k)k.push({sto:'',i:{}});if(e.t=='q')k[e.k-1].i[e.s]=(k[e.k-1].i[e.s]||0)+e.n;if(e.t=='sto')k[e.k-1].sto=e.v;if(e.t=='del')k[e.k-1]={sto:'',i:{}};if(e.t=='al')a[e.c]=e.s});k.forEach(x=>{for(const s in x.i)if(x.i[s]<=0)delete x.i[s]});S={k,a,c:Math.min(S.c,k.length-1)};save()}
+function rebuild(){const k=[{sto:'',i:{}}],a={};const all=[...DB.log,...DB.p],c=all.map(e=>e.t).lastIndexOf('clr');all.filter((e,i)=>!(e.f&&i<c)).forEach(e=>{if(e.k)while(k.length<e.k)k.push({sto:'',i:{}});if(e.t=='q')k[e.k-1].i[e.s]=(k[e.k-1].i[e.s]||0)+e.n;if(e.t=='sto')k[e.k-1].sto=e.v;if(e.t=='del')k[e.k-1]={sto:'',i:{}};if(e.t=='al')a[e.c]=e.s});k.forEach(x=>{for(const s in x.i)if(x.i[s]<=0)delete x.i[s]});S={k,a,c:Math.min(S.c,k.length-1)};save()}
 function ev(e){e.id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);DB.p.push(e);keep();rebuild();draw();sync();return e.id}
 async function run(){const sent=DB.p.slice(),st=stok;try{const j=await(await fetch(URL_,{method:'POST',body:JSON.stringify({e:DB.e,from:DB.log.length,v:DB.v,ev:sent,stock:st})})).json();if(j.error)throw Error(j.error);let ubah=sent.length>0||j.log.length>0;
 if(j.e!==DB.e){if(DB.e!==null)DB.p=[];DB.e=j.e;DB.log=[];ubah=true}else DB.p=DB.p.filter(x=>!sent.some(y=>y.id===x.id));
