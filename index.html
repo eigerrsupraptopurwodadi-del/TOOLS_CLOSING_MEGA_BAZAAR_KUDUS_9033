@@ -126,11 +126,11 @@ if(!Object.keys(M).length)throw Error('upload stok dulu');const tag=file.name+'|
 let rows=[];if(/\.json$/i.test(file.name)){JSON.parse(await file.text()).k.forEach((k,i)=>Object.entries(k.i).forEach(([s,q])=>rows.push({Koli:i+1,STO:k.sto,'SKU Code':s,Qty:q})))}else{const txt=/\.csv$/i.test(file.name),wb=XLSX.read(txt?await file.text():await file.arrayBuffer(),{type:txt?'string':'array',raw:true}),n=['Per Koli','Semua Koli'].find(x=>wb.SheetNames.includes(x))||wb.SheetNames[0];rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})}
 const data=rows.map(r=>({s:String(r['SKU Code']??r.skucode??'').trim(),n:Number(r.Qty??r.tf_qty),k:String(r.Koli??1),sto:String(r.STO??'')})).filter(r=>r.s);
 if(!data.length||data.some(r=>!Number.isFinite(r.n)||r.n<=0))throw Error('perlu kolom SKU Code dan Qty yang valid');
-const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),clr={id:id(),t:'clr'};DB.p.push(clr);rebuild();
-const map={},isi=new Set(S.k.map((k,i)=>tot(k)||k.sto?i+1:0));let next=Math.max(S.k.length,...data.map(r=>Number(r.k)||0));data.forEach(r=>{if(!map[r.k]){const o=Number(r.k);map[r.k]={k:Number.isInteger(o)&&o>0&&!isi.has(o)?o:++next,sto:r.sto}}});
-const pcs=data.reduce((a,r)=>a+r.n,0),asing=data.filter(r=>!M[r.s]).length;
-if(!confirm('Import '+Object.keys(map).length+' koli, '+pcs+' pcs sebagai koli baru? SKU tidak ada di stok: '+asing+' baris. Data import sebelumnya akan diganti.')){DB.p=DB.p.filter(x=>x!==clr);rebuild();draw();return}
-Object.values(map).forEach(m=>DB.p.push({id:id(),t:'sto',k:m.k,v:m.sto,f:tag}));data.forEach(r=>DB.p.push({id:id(),t:'q',k:map[r.k].k,s:r.s,n:r.n,f:tag}));
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const map={};let next=Math.max(S.k.length,...data.map(r=>Number(r.k)||0));data.forEach(r=>{if(!map[r.k]){const o=Number(r.k);map[r.k]={k:Number.isInteger(o)&&o>0?o:++next,sto:r.sto}}});
+const pcs=data.reduce((a,r)=>a+r.n,0),asing=data.filter(r=>!M[r.s]).length,ganti=Object.values(map).filter(m=>S.k[m.k-1]&&tot(S.k[m.k-1])).length;
+if(!confirm('Upload '+Object.keys(map).length+' koli, '+pcs+' pcs. '+ganti+' koli yang sudah berisi akan DIGANTI. SKU tidak ada di stok: '+asing+' baris.'))return;
+Object.values(map).forEach(m=>DB.p.push({id:id(),t:'del',k:m.k},{id:id(),t:'sto',k:m.k,v:m.sto,f:tag}));data.forEach(r=>DB.p.push({id:id(),t:'q',k:map[r.k].k,s:r.s,n:r.n,f:tag}));
 keep();rebuild();draw();sync();alert('Import selesai.')}catch(x){alert('Import gagal: '+x.message)}};
 $('f').onchange=$('find').oninput=draw;
 $('xa').onclick=()=>book('Rekap_closing_Kudus.xlsx',{Rekap:rows().map(x=>({'SKU Code':x.s,'SKU Name':x.n,'Generic Code':x.g,Stok:x.stk,Scan:x.q,Selisih:x.d,Status:x.st,Keterangan:x.note||''})),'Per Koli':S.k.flatMap(lines)});
