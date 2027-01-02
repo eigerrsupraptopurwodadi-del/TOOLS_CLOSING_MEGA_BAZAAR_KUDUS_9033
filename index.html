@@ -74,6 +74,9 @@ header .row{margin:6px 0}
 #lock button{min-height:64px;padding:12px 24px;font-size:18px;margin:4px}
 #form{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:6px 16px 16px}
 @media(max-width:600px){header{padding:10px 0}h1{font-size:21px;padding:0}.row:has(>#t1) button{font-size:12px;min-height:54px}#form{padding:4px 8px 10px}#lock{padding:28px 12px}#lock h2{font-size:25px}#lock button{width:100%;margin:4px 0}}
+.row:has(>#t1){background:var(--bg);z-index:20;box-shadow:0 4px 8px #0000001a}
+.row:has(>#t1) button{background:var(--c)}
+.row:has(>#t1) button.p{background:color-mix(in srgb,var(--a) 14%,var(--c))}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap"></head><body><main>
 <header><h1>Closing Mega Bazaar Kudus (9033)</h1>
 <div class="row"><button class="p" id="upb">⬆ Upload Stok</button><input type="file" id="up" accept=".xlsx,.xls,.csv" hidden><small id="info">Belum ada stok. Upload tarikan stok dulu.</small></div>
